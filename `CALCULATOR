@@ -1,0 +1,127 @@
+import ipywidgets as widgets
+from IPython.display import display, HTML
+
+# -----------------------------------------------------------
+# FUNCTIONALITY
+# -----------------------------------------------------------
+expression = ""
+
+def on_click(btn):
+    global expression
+    value = btn.description
+
+    if value == "C":
+        expression = ""
+        output.value = "<h2 style='color:white;'>0</h2>"
+    elif value == "=":
+        try:
+            result = str(eval(expression))
+            output.value = f"<h2 style='color:white;'>{result}</h2>"
+            expression = result
+        except:
+            output.value = "<h2 style='color:red;'>Error</h2>"
+            expression = ""
+    else:
+        expression += value
+        output.value = f"<h2 style='color:white;'>{expression}</h2>"
+
+# -----------------------------------------------------------
+# BUTTON HELPER
+# -----------------------------------------------------------
+def create_button(text, width="80px", bg="#ADD8E6"):
+    btn = widgets.Button(
+        description=text,
+        layout=widgets.Layout(width=width, height="65px"),
+        style=dict(button_color=bg)
+    )
+    btn.add_class("calc-btn")
+    btn.on_click(on_click)
+    return btn
+
+# -----------------------------------------------------------
+# CSS
+# -----------------------------------------------------------
+display(HTML("""
+<style>
+.calc-title {
+    text-align:center;
+    font-size: 40px;
+    font-weight: bold;
+    margin-top: 15px;
+    margin-bottom: 25px;
+    font-family: 'Arial Black';
+    color: #00aaff;
+    text-shadow: 0px 0px 8px #0099ff;
+}
+
+.calc-output {
+    background:#111;
+    color:white;
+    text-align:right;
+    padding:20px;
+    border-radius:15px;
+    width:330px;
+    box-shadow:0px 0px 12px #00aaff;
+    margin-bottom:15px;
+}
+
+.calc-btn {
+    border-radius:40px !important;
+    font-size:20px !important;
+    font-weight:bold;
+    color:#003d66 !important;
+    box-shadow:0px 0px 8px #66c2ff;
+}
+
+.calc-grid {
+    margin-top:15px;
+    width:330px;
+}
+</style>
+"""))
+
+# -----------------------------------------------------------
+# OUTPUT DISPLAY
+# -----------------------------------------------------------
+output = widgets.HTML("<h2 style='color:white;'>0</h2>")
+output_box = widgets.Box([output], layout=widgets.Layout(width="330px"),
+                         _dom_classes=["calc-output"])
+
+# -----------------------------------------------------------
+# BUTTON LAYOUT
+# -----------------------------------------------------------
+buttons = [
+    ["C", "/", "*", "-"],
+    ["7", "8", "9", "+"],
+    ["4", "5", "6", "="],
+    ["1", "2", "3", "."],
+    ["0"]
+]
+
+rows = []
+for row in buttons:
+    btn_row = []
+    for b in row:
+        if b == "0":
+            btn_row.append(create_button(b, width="330px"))
+        else:
+            btn_row.append(create_button(b))
+    # center each row
+    rows.append(widgets.HBox(btn_row, layout=widgets.Layout(justify_content='center')))
+grid = widgets.VBox(rows, _dom_classes=["calc-grid"])
+
+# -----------------------------------------------------------
+# TITLE AS WIDGET
+# -----------------------------------------------------------
+title = widgets.HTML("<div class='calc-title'>Calculator</div>")
+
+# -----------------------------------------------------------
+# CENTERED CONTAINER
+# -----------------------------------------------------------
+container = widgets.VBox([title, output_box, grid],
+                         layout=widgets.Layout(
+                             align_items='center',  # center horizontally
+                             width='100%'
+                         ))
+
+display(container)SSS
